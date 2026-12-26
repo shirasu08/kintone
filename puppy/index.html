@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子犬お迎えチェックリスト</title>
+<meta name="description" content="子犬を迎える準備のチェックリスト。買うもの、家の準備、手続きをチェックして、合計金額も見られます。">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="子犬お迎え">
+<meta name="theme-color" content="#0b7278">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d2124);--ink:light-dark(#14292c,#eaf5f4);--sub:light-dark(#506467,#a5bcbd);--line:light-dark(#d5e3e2,#294548);--soft:light-dark(#e6f4f2,#17353a);--teal:light-dark(#0b7278,#7fd6d3);--band:light-dark(#0b7278,#084a50);--red:light-dark(#cf3420,#ff8a75);--on:light-dark(#fff,#0d2124)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+a{color:var(--teal)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:860px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+header{background:var(--band);color:#fff;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) min(32%,240px);gap:12px;align-items:end;padding-top:26px}
+.hero>div{padding-bottom:24px}
+h1{font-size:clamp(25px,7vw,46px);line-height:1.15;font-weight:700}
+h1 span{display:block;white-space:nowrap}
+.hero svg{display:block;width:100%}
+.count{margin-top:14px;font-size:18px}
+.count b{font-size:34px;line-height:1}
+.bar{height:14px;border-radius:9px;background:#ffffff40;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#ffd9a8;border-radius:9px;transition:width .3s}
+.sum{background:var(--soft)}
+.sum .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;padding-block:16px}
+.sum label{display:grid;font-size:14px}
+.sum input{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+.sum b{font-size:26px;line-height:1.2;display:block}
+.sum p{font-size:14px}
+#copy{height:44px;border:0;border-radius:10px;background:var(--teal);color:var(--on);font-weight:700;padding:0 16px;cursor:pointer}
+#note{padding-block:12px;font-size:15px}
+#note.warn{color:var(--red);font-weight:700}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;gap:6px;padding-block:8px;overflow-x:auto}
+.tools button{flex:none;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--teal);color:var(--on);border-color:var(--teal);font-weight:700}
+main section,.own{padding-top:32px}
+h2{font-size:25px;line-height:1.25}
+h2+p{color:var(--sub);font-size:15px;margin-top:4px}
+.it{border-bottom:1px solid var(--line);padding-block:14px}
+.top{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:start}
+.top>input{width:28px;height:28px;margin:8px 0 0;accent-color:var(--teal);cursor:pointer}
+.top label{padding-block:8px;cursor:pointer;font-weight:700;font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+.top small{display:block;font-size:15px;font-weight:500;color:var(--sub)}
+.top .due{color:var(--red);font-weight:700}
+.done .top label span{text-decoration:line-through;color:var(--sub)}
+.more{margin-left:44px}
+.done .tiers,.done .buy{display:none}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.tiers button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;line-height:1.3;padding:6px 2px;font-size:14px}
+.tiers b{display:block;font-size:16px}
+.tiers [aria-pressed=true]{background:var(--soft);border:2px solid var(--teal)}
+.buy{display:inline-block;padding-block:10px}
+details summary{cursor:pointer;min-height:44px;padding-block:9px;font-size:15px;color:var(--sub);overflow-wrap:anywhere}
+.f{display:grid;gap:8px;padding-bottom:8px}
+.f label{font-size:14px}
+.f input,.f textarea,form input{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 10px;font-size:16px}
+.del,#undo button{min-height:44px;border:0;background:none;color:var(--red);cursor:pointer;padding:0 8px}
+form{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:end;padding-block:16px}
+form label{font-size:14px}
+form button{height:44px;border:0;border-radius:10px;background:var(--teal);color:var(--on);font-weight:700;padding:0 18px;cursor:pointer}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr) auto}form label:first-child{grid-column:1/-1}}
+#undo{position:fixed;inset:auto 16px 16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 14px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+#undo button{color:inherit;text-decoration:underline;font-weight:700}
+footer{color:var(--sub);font-size:14px;padding-block:28px 90px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+<div><h1><span>子犬お迎え</span><span>チェックリスト</span></h1>
+<p class="count"><b id="n">0</b> / <span id="all">0</span> 完了</p>
+<div class="bar" role="progressbar" aria-label="完了した割合" aria-valuemin="0" aria-valuemax="100" id="bar"><i></i></div></div>
+<svg viewBox="0 0 240 210" role="img" aria-label="くるくる毛の子犬">
+<path d="M52 210c-4-44 24-66 68-66s72 22 68 66z" fill="#c98548"/>
+<path d="M84 210c0-32 14-48 36-48s36 16 36 48z" fill="#f3cf9f"/>
+<g fill="#8d5528"><circle cx="48" cy="82" r="22"/><circle cx="38" cy="108" r="23"/><circle cx="46" cy="134" r="20"/><circle cx="192" cy="82" r="22"/><circle cx="202" cy="108" r="23"/><circle cx="194" cy="134" r="20"/></g>
+<g fill="#dc9d5c"><circle cx="120" cy="96" r="62"/><circle cx="82" cy="48" r="24"/><circle cx="108" cy="34" r="25"/><circle cx="137" cy="35" r="25"/><circle cx="161" cy="50" r="23"/></g>
+<g fill="#ecb87c"><circle cx="98" cy="40" r="13"/><circle cx="126" cy="29" r="14"/></g>
+<path d="M76 152q44 26 88 0l3 13q-47 27-94 0z" fill="#e8452c"/><circle cx="120" cy="180" r="11" fill="#ffd45e"/><circle cx="120" cy="180" r="4" fill="#b98411"/>
+<g fill="#f6d9b0"><circle cx="102" cy="122" r="22"/><circle cx="138" cy="122" r="22"/><circle cx="120" cy="134" r="20"/></g>
+<g fill="#2a1a12"><circle cx="93" cy="88" r="9"/><circle cx="147" cy="88" r="9"/><path d="M107 106q13-8 26 0 0 13-13 16-13-3-13-16z"/></g>
+<g fill="#fff"><circle cx="96" cy="85" r="3"/><circle cx="150" cy="85" r="3"/></g>
+<path d="M112 138q8 18 16 0z" fill="#ef7d78"/><path d="M120 121v10m-15 1q8 10 15 0 7 10 15 0" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>
+</svg></div></header>
+<div class="sum"><div class="wrap">
+<label for="day">お迎えの日<input type="date" id="day"></label>
+<p>選んだ物の合計<b id="yen">0円</b></p>
+<p>まだ買ってない分<b id="rest">0円</b></p>
+<button type="button" id="copy">今の状況をコピー</button>
+</div></div>
+<div class="wrap"><p id="note" role="status"></p></div>
+<nav class="tools" aria-label="表示の切り替え"><div class="wrap" id="filter">
+<button type="button" data-f="all" aria-pressed="true">全部</button><button type="button" data-f="todo" aria-pressed="false">まだ</button><button type="button" data-f="done" aria-pressed="false">できた</button>
+</div></nav>
+<main class="wrap" id="main"></main>
+<section class="wrap own"><h2>自分で追加したもの</h2><p>足りへん物や用事を足してな。</p><div id="custom"></div>
+<form id="add"><label for="newName">追加するもの<input id="newName" maxlength="80" required autocomplete="off"></label><label for="newYen">値段（なくてOK）<input id="newYen" inputmode="numeric" maxlength="8" autocomplete="off"></label><button>追加</button></form></section>
+<footer class="wrap"><p>値段は2026年12月26日に調べた時のもの。お店や送料で変わるから、買う前に確認してな。大人で8kgくらいまでの小型犬向けに選んでるで。体調や注射の時期は、必ず動物病院に相談してな。</p></footer>
+<div id="undo" hidden><span>消したで</span><button type="button">元に戻す</button></div>
+<script>
+{
+const Y='https://store.shopping.yahoo.co.jp/';
+// [id, name, note, default tier, [[product, yen, url] x3]]  手続きの 30 は「お迎えから30日以内」の印
+const S=[
+['買うもの','安い・平均・高いから選ぶと、合計が変わるで。最初はおすすめを選んであるわ。',[
+['cage','ケージ','寝床とトイレを分けられる「平均」がおすすめ。',1,[['アイリス CI-604E（囲いだけ）',5980,Y+'aprice/4967576374811.html'],['アイリス P-CS-1400V',14980,Y+'nyanko/225891.html'],['リッチェル 木製90-60',38500,'https://www.richell-shop.jp/c/pet/059252/']]],
+['carry','キャリー','お迎えと病院に行く時に使う。',1,[['アイリス UPC-490',3600,Y+'irisplaza/p251123.html'],['リッチェル ダブルドアS',5830,Y+'rcmdhl/o2-pet-d-s.html'],['アイリス ペットクレートM',7258,Y+'irisplaza/7256501f.html']]],
+['tray','トイレ皿','普通サイズ（レギュラー）で足りる。高いのは、足を上げる男の子向き。',1,[['リッチェル バンビーノ レギュラー',4290,'https://www.richell-shop.jp/c/pet/category208'],['リッチェル 壁付き レギュラー',5610,'https://www.richell-shop.jp/c/pet/category208'],['リッチェル L型 レギュラー',7370,Y+'richell/059134.html']]],
+['sheet','トイレシート','子犬は回数が多いから、薄型をこまめに替えるのが楽。',0,[['薄型 200枚',2170,Y+'petkan/313229.html'],['厚型 88枚',1788,Y+'spices/spe0c9226e91.html'],['厚型・抗菌 100枚',3344,'https://shopping.yahoo.co.jp/category/2509/4772/32696/32698/113/brand/kspec-E7605']],'1枚あたりは 約11円・約20円・約33円。'],
+['bowl','お皿 2つ','ごはん用と水用。値段は2つ分。',0,[['ドギーマン ステンレス ミニ',1100,'https://www.ugpet.com/dogfood-goods/c_527/'],['陶器の脚付き',3140,Y+'fk-store/a0165.html'],['ル・クルーゼ',6380,'https://www.peppynet.com/shop/item/id/14J001']]],
+['food','子犬用ごはん','まずは今食べてるのと同じものを続ける。買うのはお迎え先に聞いてから。',1,[['サイエンスダイエット 1.5kg（送料込み）',2778,Y+'wellness-web/10110416.html'],['ロイヤルカナン ミニ パピー 2kg',2820,Y+'chanet/157706.html'],['アカナ 2kg',5236,Y+'sakurasow-2/akana-13-3.html']]],
+['harness','ハーネス（胴につける散歩用ベルト）','首と胸まわりを測ってから買う。',1,[['リード付きセット',980,'https://shopping.yahoo.co.jp/search/%E5%AD%90%E7%8A%AC%E7%94%A8%E3%83%8F%E3%83%BC%E3%83%8D%E3%82%B9/2509/'],['パピア',3800,Y+'k-city/mdhb1765.html'],['ユリウスK9 Baby',3850,'https://search.kakaku.com/%E7%8A%AC%E7%94%A8%E3%83%8F%E3%83%BC%E3%83%8D%E3%82%B9%20julius%20k9/']]],
+['bed','ベッド','かじるから、最初は安いのでOK。',0,[['アイリス PSKN-530',2480,Y+'irisplaza/p102304f.html'],['アイリス 2WAYドーム型',3880,Y+'irisplaza/p104926f.html'],['アイリス IPH-424',5780,Y+'wannyan/m290859.html']]],
+['toy','噛むおもちゃ','パピーコングは生後2〜9か月ごろ向け。',0,[['パピーコングS',780,Y+'shineyafu/shinon0b3q-hhj-j88.html'],['パピーコングS 2個セット',1450,Y+'bestone1/yk30418-a2206.html'],['コングワブラー（育ってから）',2520,'https://shopping.yahoo.co.jp/ranking/keyword/?p=%E7%8A%AC+%E3%82%B3%E3%83%B3%E3%82%B0']]],
+['brush','ブラシ','毛がもつれやすいから必需品。',1,[['ドギーマン ミニ',556,Y+'petking/4976555849103.html'],['ドギーマン 先丸ピン（送料込み）',1632,Y+'runpet/4976555836837.html'],['ドギーマン 掃除機能付き（送料込み）',2270,Y+'soukai/4976555849301.html']]],
+['lead','リード（散歩のひも）','ハーネスに付いてなかったら別で買う。'],
+['collar','首輪','役所でもらう札をつける。'],
+['comb','金属のくし','ブラシの後の仕上げ用。'],
+['mat','すべり止めマット','足の骨が細いから、フローリングでの骨折を防ぐ。'],
+['tooth','犬用歯ブラシ','まずは口を触る練習から。']]],
+['家の準備','お迎えの前の日までに、子犬の目の高さで見てみてな。',[
+['place','ケージの置き場所を決める','窓際と、エアコンの風が直接当たる所は避ける。'],
+['small','小さい物を片づける','飲み込みそうな物は、床や低い棚に置かない。'],
+['cord','電気コードを隠す','かじると感電するから、届かんようにする。'],
+['plant','危ない植物をどける','ユリ、ポトス、アロエ、シクラメンなど。'],
+['foodng','危ない食べ物と薬をしまう','チョコ、玉ねぎ、ぶどう、キシリトール入りのガム、人の薬。'],
+['gate','階段と玄関に柵をつける','落ちるのと、飛び出しを防ぐ。'],
+['vet','動物病院を決める','夜や休みの日にやってる病院の電話番号も、メモに入れとく。']]],
+['お迎えの日','聞いたことは「担当・メモ」に書いとくと、後で見返せるで。',[
+['weight','今の体重を聞く',''],
+['nowfood','ごはんの名前・量・回数を聞く',''],
+['vaccine','ワクチンの記録をもらう','次の注射の時期も聞く。'],
+['chip','マイクロチップ（体に入れる迷子札）の書類をもらう','名義変更で使う。'],
+['smell','においのついた布をもらえるか聞く','慣れたにおいがあると落ち着きやすい。']]],
+['手続きと病院','30日以内のものから先に片づけよな。',[
+['rabies','狂犬病の注射と、済んだ証明の札','時期は、ほかのワクチンとの順番もあるから病院に相談。',30],
+['register','役所に犬の登録','マイクロチップの名義変更だけで済む地域もあるから、役所に確認。',30],
+['chipname','マイクロチップの名義変更','環境省の登録サイトでできる。',30],
+['check','動物病院で健康チェック','散歩を始めてええ日も聞く。']]],
+['お迎えの後','最初の数日は、かまいすぎずに休ませてあげてな。',[
+['meal','ごはんは1日3〜4回に分ける','抜かせない。ぐったり、ふらふら、震えがあったら、すぐ動物病院に電話。'],
+['potty','トイレの練習を始める','起きた後と食べた後に連れて行って、できたらほめる。'],
+['touch','ブラシと口を触る練習','1日ちょっとずつ。'],
+['trim','トリミング（毛のカット）のお店を探す','月1回くらい。料金と、子犬を受けてくれる時期を聞く。']]]
+];
+const LS='puppy-checklist-v1';
+const $=i=>document.getElementById(i),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const yen=n=>n.toLocaleString('ja-JP')+'円',T=['安い','平均','高い'];
+let D={},filter='all',gone=null,ut;
+const rows={};
+const val=id=>D[id]||{};
+const say=(t,w)=>{$('note').textContent=t;$('note').className=w?'warn':''};
+const okMsg=()=>say('チェックやメモは、あなたのこの端末だけに残るで。ほかの人には見えへんから、自由に使ってな。');
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(LS));D=o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{D={}}};
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(D));okMsg()}catch{say('この端末に保存できへんかった。閉じると消えてまうから、プライベートモードをやめて開き直してみてな。',1)}};
+const save=(id,p)=>{D[id]={...D[id],...p};keep();paint()};
+
+function row(it,box,custom){
+  const [id,name,note,x,opts,extra]=it,el=mk('div','it'),top=mk('div','top'),cb=mk('input'),lb=mk('label'),nm=mk('span','',name);
+  cb.type='checkbox';cb.id='c-'+id;lb.htmlFor=cb.id;lb.append(nm);
+  if(note)lb.append(mk('small','',note+(extra||'')));
+  const due=mk('small','due');if(x===30&&!opts)lb.append(due);
+  cb.onchange=()=>save(id,{done:cb.checked});
+  top.append(cb,lb);const more=mk('div','more');let btns=[],buy;
+  if(opts){const g=mk('div','tiers');g.setAttribute('role','group');g.setAttribute('aria-label',name+'の値段');
+    btns=opts.map((o,i)=>{const b=mk('button','',T[i]);b.type='button';b.append(mk('b','',yen(o[1])));b.onclick=()=>save(id,{tier:i});g.append(b);return b});
+    buy=mk('a','buy');buy.target='_blank';buy.rel='noopener';more.append(g,buy)}
+  if(custom){const d=mk('button','del','消す');d.type='button';d.setAttribute('aria-label',name+'を消す');d.onclick=()=>del(id);top.append(d)}
+  const dt=mk('details'),sm=mk('summary'),f=mk('div','f'),l1=mk('label','','担当の人'),w=mk('input'),l2=mk('label','','メモ'),m=mk('textarea');
+  w.maxLength=30;m.maxLength=1000;m.rows=2;l1.append(w);l2.append(m);f.append(l1,l2);dt.append(sm,f);more.append(dt);
+  w.oninput=()=>save(id,{who:w.value});m.oninput=()=>save(id,{memo:m.value});
+  el.append(top,more);box.append(el);
+  rows[id]={el,cb,due,btns,buy,sm,w,m,it,custom};
+}
+for(const [t,p,its] of S){const s=mk('section');s.append(mk('h2','',t),mk('p','',p));for(const i of its)row(i,s);$('main').append(s);s.items=its.map(i=>i[0])}
+
+function paint(){
+  for(const id in D)if(D[id].custom&&!rows[id])row([id,String(D[id].name||''),D[id].yen?yen(+D[id].yen||0):''],$('custom'),1);
+  for(const id in rows)if(rows[id].custom&&!D[id]){rows[id].el.remove();delete rows[id]}
+  const day=val('meta').day;let n=0,sum=0,rest=0,all=0;
+  if(document.activeElement!==$('day'))$('day').value=day||'';
+  for(const id in rows){const r=rows[id],v=val(id),done=!!v.done;all++;n+=done;
+    r.cb.checked=done;r.el.classList.toggle('done',done);
+    r.el.hidden=filter==='todo'?done:filter==='done'?!done:false;
+    let y=r.custom?(+v.yen||0):0;
+    if(r.btns.length){const k=[0,1,2].includes(v.tier)?v.tier:r.it[3],o=r.it[4][k];y=o[1];
+      r.btns.forEach((b,i)=>b.setAttribute('aria-pressed',i===k));r.buy.textContent=o[0]+' を見る';r.buy.href=o[2]}
+    sum+=y;if(!done)rest+=y;
+    if(r.it[3]===30&&!r.btns.length){const a=/^(\d{4})-(\d\d)-(\d\d)$/.exec(day||'');
+      if(a){const d=new Date(+a[1],a[2]-1,+a[3]+30);r.due.textContent=`期限の目安：${d.getMonth()+1}月${d.getDate()}日まで`}else r.due.textContent='期限：お迎えから30日以内'}
+    const who=String(v.who||''),memo=String(v.memo||'');
+    if(document.activeElement!==r.w)r.w.value=who;if(document.activeElement!==r.m)r.m.value=memo;
+    r.sm.textContent=who||memo?[who&&'担当：'+who,memo&&'メモ：'+memo.slice(0,60)].filter(Boolean).join('　'):'担当・メモを書く';
+  }
+  for(const s of $('main').children)s.hidden=s.items.every(i=>rows[i].el.hidden);
+  $('n').textContent=n;$('all').textContent=all;$('yen').textContent=yen(sum);$('rest').textContent=yen(rest);
+  const pc=all?Math.round(n/all*100):0;$('bar').firstChild.style.width=pc+'%';$('bar').setAttribute('aria-valuenow',pc);
+}
+function del(id){gone=[id,val(id)];delete D[id];keep();
+  $('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('undo').hidden=true,8000);paint()}
+$('undo').lastElementChild.onclick=()=>{$('undo').hidden=true;if(gone){save(gone[0],gone[1]);gone=null}};
+function report(){
+  const line=id=>{const r=rows[id],v=val(id),k=[0,1,2].includes(v.tier)?v.tier:r.it[3],o=r.btns.length?r.it[4][k]:null;
+    return (v.done?'【済】':'【まだ】')+r.it[1]+(o?`：${o[0]} ${yen(o[1])}`:r.custom&&+v.yen?`：${yen(+v.yen)}`:'')+(v.who?`（担当：${v.who}）`:'')+(v.memo?`\n　メモ：${v.memo}`:'')};
+  const out=['子犬お迎えチェックリスト',`${$('n').textContent} / ${$('all').textContent} 完了　合計 ${$('yen').textContent}`];
+  const day=val('meta').day;if(day)out.push('お迎えの日：'+day.replaceAll('-','/'));
+  for(const [t,,its] of S)out.push('','＜'+t+'＞',...its.map(i=>line(i[0])));
+  const c=Object.keys(rows).filter(i=>rows[i].custom);if(c.length)out.push('','＜自分で追加したもの＞',...c.map(line));
+  return out.join('\n')}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('copy').textContent='コピーしたで';setTimeout(()=>$('copy').textContent='今の状況をコピー',2500)}catch{say('コピーできへんかった。もう一回押してみてな。',1)}};
+$('day').onchange=e=>save('meta',{day:e.target.value});
+$('filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;for(const x of $('filter').children)x.setAttribute('aria-pressed',x===b);paint()};
+$('add').onsubmit=e=>{e.preventDefault();const name=$('newName').value.trim();if(!name)return;
+  const y=+$('newYen').value.normalize('NFKC').replace(/[^\d]/g,'')||0;
+  save('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{custom:true,name,yen:y,done:false});e.target.reset();$('newName').focus()};
+// 同じ端末の別タブで変えた分を取り込む
+addEventListener('storage',e=>{if(e.key===LS||e.key===null){load();paint()}});
+load();okMsg();paint();
+}
+</script>
+</body>
+</html>
