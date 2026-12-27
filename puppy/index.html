@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>子犬お迎えチェックリスト</title>
-<meta name="description" content="子犬を迎える準備のチェックリスト。買うもの、家の準備、手続きをチェックして、合計金額も見られます。">
+<title>ぽんずお迎え計画</title>
+<meta name="description" content="ぽんずを迎える準備のチェックリスト。買うもの、家の準備、手続きをチェックして、合計金額も見られます。">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="子犬お迎え">
+<meta name="apple-mobile-web-app-title" content="ぽんずお迎え計画">
 <meta name="theme-color" content="#0b7278">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
@@ -67,6 +67,7 @@ details summary{cursor:pointer;min-height:44px;padding-block:9px;font-size:15px;
 .f{display:grid;gap:8px;padding-bottom:8px}
 .f label{font-size:14px}
 .f input,.f textarea,form input{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 10px;font-size:16px}
+.move{min-height:44px;border:0;background:none;color:var(--teal);text-decoration:underline;cursor:pointer;padding:0;font-size:15px}
 .del,#undo button{min-height:44px;border:0;background:none;color:var(--red);cursor:pointer;padding:0 8px}
 form{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:end;padding-block:16px}
 form label{font-size:14px}
@@ -80,20 +81,21 @@ footer{color:var(--sub);font-size:14px;padding-block:28px 90px}
 </head>
 <body>
 <header><div class="wrap hero">
-<div><h1><span>子犬お迎え</span><span>チェックリスト</span></h1>
+<div><h1><span>ぽんず</span><span>お迎え計画</span></h1>
 <p class="count"><b id="n">0</b> / <span id="all">0</span> 完了</p>
 <div class="bar" role="progressbar" aria-label="完了した割合" aria-valuemin="0" aria-valuemax="100" id="bar"><i></i></div></div>
-<svg viewBox="0 0 240 210" role="img" aria-label="くるくる毛の子犬">
-<path d="M52 210c-4-44 24-66 68-66s72 22 68 66z" fill="#c98548"/>
-<path d="M84 210c0-32 14-48 36-48s36 16 36 48z" fill="#f3cf9f"/>
-<g fill="#8d5528"><circle cx="48" cy="82" r="22"/><circle cx="38" cy="108" r="23"/><circle cx="46" cy="134" r="20"/><circle cx="192" cy="82" r="22"/><circle cx="202" cy="108" r="23"/><circle cx="194" cy="134" r="20"/></g>
-<g fill="#dc9d5c"><circle cx="120" cy="96" r="62"/><circle cx="82" cy="48" r="24"/><circle cx="108" cy="34" r="25"/><circle cx="137" cy="35" r="25"/><circle cx="161" cy="50" r="23"/></g>
-<g fill="#ecb87c"><circle cx="98" cy="40" r="13"/><circle cx="126" cy="29" r="14"/></g>
+<svg viewBox="0 0 240 210" role="img" aria-label="ネイビーのくるくる毛の子犬">
+<circle cx="120" cy="112" r="108" fill="#cfeae6"/>
+<path d="M52 210c-4-44 24-66 68-66s72 22 68 66z" fill="#22355f"/>
+<path d="M84 210c0-32 14-48 36-48s36 16 36 48z" fill="#4a6194"/>
+<g fill="#142142"><circle cx="48" cy="82" r="22"/><circle cx="38" cy="108" r="23"/><circle cx="46" cy="134" r="20"/><circle cx="192" cy="82" r="22"/><circle cx="202" cy="108" r="23"/><circle cx="194" cy="134" r="20"/></g>
+<g fill="#2a4072"><circle cx="120" cy="96" r="62"/><circle cx="82" cy="48" r="24"/><circle cx="108" cy="34" r="25"/><circle cx="137" cy="35" r="25"/><circle cx="161" cy="50" r="23"/></g>
+<g fill="#435c93"><circle cx="98" cy="40" r="13"/><circle cx="126" cy="29" r="14"/></g>
 <path d="M76 152q44 26 88 0l3 13q-47 27-94 0z" fill="#e8452c"/><circle cx="120" cy="180" r="11" fill="#ffd45e"/><circle cx="120" cy="180" r="4" fill="#b98411"/>
-<g fill="#f6d9b0"><circle cx="102" cy="122" r="22"/><circle cx="138" cy="122" r="22"/><circle cx="120" cy="134" r="20"/></g>
-<g fill="#2a1a12"><circle cx="93" cy="88" r="9"/><circle cx="147" cy="88" r="9"/><path d="M107 106q13-8 26 0 0 13-13 16-13-3-13-16z"/></g>
+<g fill="#8fa3cc"><circle cx="102" cy="122" r="22"/><circle cx="138" cy="122" r="22"/><circle cx="120" cy="134" r="20"/></g>
+<g fill="#0b1226"><g fill="#dfe7f7"><circle cx="93" cy="88" r="12"/><circle cx="147" cy="88" r="12"/></g><circle cx="93" cy="88" r="9"/><circle cx="147" cy="88" r="9"/><path d="M107 106q13-8 26 0 0 13-13 16-13-3-13-16z"/></g>
 <g fill="#fff"><circle cx="96" cy="85" r="3"/><circle cx="150" cy="85" r="3"/></g>
-<path d="M112 138q8 18 16 0z" fill="#ef7d78"/><path d="M120 121v10m-15 1q8 10 15 0 7 10 15 0" fill="none" stroke="#2a1a12" stroke-width="3" stroke-linecap="round"/>
+<path d="M112 138q8 18 16 0z" fill="#ef7d78"/><path d="M120 121v10m-15 1q8 10 15 0 7 10 15 0" fill="none" stroke="#0b1226" stroke-width="3" stroke-linecap="round"/>
 </svg></div></header>
 <div class="sum"><div class="wrap">
 <label for="day">お迎えの日<input type="date" id="day"></label>
@@ -106,7 +108,8 @@ footer{color:var(--sub);font-size:14px;padding-block:28px 90px}
 <button type="button" data-f="all" aria-pressed="true">全部</button><button type="button" data-f="todo" aria-pressed="false">まだ</button><button type="button" data-f="done" aria-pressed="false">できた</button>
 </div></nav>
 <main class="wrap" id="main"></main>
-<section class="wrap own"><h2>自分で追加したもの</h2><p>足りへん物や用事を足してな。</p><div id="custom"></div>
+<form id="addBuy"><label for="buyName">買うものを追加<input id="buyName" maxlength="80" required autocomplete="off"></label><label for="buyYen">値段（なくてOK）<input id="buyYen" inputmode="numeric" maxlength="8" autocomplete="off"></label><button>追加</button></form>
+<section class="wrap own"><h2>自分で追加したもの</h2><p>買うもの以外の用事や、病院代とかを足してな。</p><div id="custom"></div>
 <form id="add"><label for="newName">追加するもの<input id="newName" maxlength="80" required autocomplete="off"></label><label for="newYen">値段（なくてOK）<input id="newYen" inputmode="numeric" maxlength="8" autocomplete="off"></label><button>追加</button></form></section>
 <footer class="wrap"><p>値段は2026年12月26日に調べた時のもの。お店や送料で変わるから、買う前に確認してな。大人で8kgくらいまでの小型犬向けに選んでるで。体調や注射の時期は、必ず動物病院に相談してな。</p></footer>
 <div id="undo" hidden><span>消したで</span><button type="button">元に戻す</button></div>
@@ -186,17 +189,19 @@ function row(it,box,custom,buying){
   if(custom){const d=mk('button','del','消す');d.type='button';d.setAttribute('aria-label',name+'を消す');d.onclick=()=>del(id);top.append(d)}
   if(buying||custom){const l=mk('label','cost','金額を書く');c=mk('input');own=mk('small');c.inputMode='numeric';c.autocomplete='off';c.maxLength=12;c.setAttribute('aria-label',name+'の金額');
     c.oninput=()=>save(id,{[custom?'yen':'cost']:num(c.value)});c.onblur=paint;l.append(c,'円',own);more.append(l)}
+  let mv;if(custom){mv=mk('button','move','「買うもの」に移す');mv.type='button';mv.setAttribute('aria-label',name+'を「買うもの」に移す');mv.onclick=()=>save(id,{buy:true});more.append(mv)}
   const dt=mk('details'),sm=mk('summary'),f=mk('div','f'),l1=mk('label','','担当の人'),w=mk('input'),l2=mk('label','','メモ'),m=mk('textarea');
   w.maxLength=30;m.maxLength=1000;m.rows=2;l1.append(w);l2.append(m);f.append(l1,l2);dt.append(sm,f);more.append(dt);
   w.oninput=()=>save(id,{who:w.value});m.oninput=()=>save(id,{memo:m.value});
   el.append(top,more);box.append(el);
-  rows[id]={el,cb,due,btns,buy,sm,w,m,c,own,it,custom};
+  rows[id]={el,cb,due,btns,buy,sm,w,m,c,own,mv,it,custom};
 }
-const s0=S[0][2];
-for(const [t,p,its] of S){const s=mk('section');s.append(mk('h2','',t),mk('p','',p));for(const i of its)row(i,s,0,s0===its);$('main').append(s);s.items=its.map(i=>i[0])}
+const s0=S[0][2],buyBox=mk('div');buyBox.id='buyBox';
+for(const [t,p,its] of S){const s=mk('section');s.append(mk('h2','',t),mk('p','',p));for(const i of its)row(i,s,0,s0===its);$('main').append(s);s.items=its.map(i=>i[0]);if(its===s0)s.append(buyBox,$('addBuy'))}
 
 function paint(){
   for(const id in D)if(D[id].custom&&!rows[id])row([id,String(D[id].name||''),''],$('custom'),1);
+  for(const id in rows)if(rows[id].custom&&D[id]){const b=D[id].buy?buyBox:$('custom'),e=rows[id].el;if(e.parentNode!==b)b.append(e);rows[id].mv.hidden=!!D[id].buy}
   for(const id in rows)if(rows[id].custom&&!D[id]){rows[id].el.remove();delete rows[id]}
   const day=val('meta').day;let n=0,sum=0,rest=0,all=0;
   if(document.activeElement!==$('day'))$('day').value=day||'';
@@ -215,7 +220,7 @@ function paint(){
     if(document.activeElement!==r.w)r.w.value=who;if(document.activeElement!==r.m)r.m.value=memo;
     r.sm.textContent=who||memo?[who&&'担当：'+who,memo&&'メモ：'+memo.slice(0,60)].filter(Boolean).join('　'):'担当・メモを書く';
   }
-  for(const s of $('main').children)s.hidden=s.items.every(i=>rows[i].el.hidden);
+  for(const s of $('main').children)s.hidden=s.items.every(i=>rows[i].el.hidden)&&!(s.contains(buyBox)&&[...buyBox.children].some(e=>!e.hidden));
   $('n').textContent=n;$('all').textContent=all;$('yen').textContent=yen(sum);$('rest').textContent=yen(rest);
   const pc=all?Math.round(n/all*100):0;$('bar').firstChild.style.width=pc+'%';$('bar').setAttribute('aria-valuenow',pc);
 }
@@ -225,17 +230,18 @@ $('undo').lastElementChild.onclick=()=>{$('undo').hidden=true;if(gone){save(gone
 function report(){
   const line=id=>{const r=rows[id],v=val(id),o=r.btns.length?r.it[4][tier(r,v)]:null,mine=written(r,v);
     return (v.done?'【済】':'【まだ】')+r.it[1]+(mine!==null&&!(r.custom&&!mine)?`：${yen(mine)}`:o?`：${o[0]} ${yen(o[1])}`:'')+(v.who?`（担当：${v.who}）`:'')+(v.memo?`\n　メモ：${v.memo}`:'')};
-  const out=['子犬お迎えチェックリスト',`${$('n').textContent} / ${$('all').textContent} 完了　合計 ${$('yen').textContent}`];
+  const mine=b=>Object.keys(rows).filter(i=>rows[i].custom&&!!val(i).buy===!!b);
+  const out=['ぽんずお迎え計画',`${$('n').textContent} / ${$('all').textContent} 完了　合計 ${$('yen').textContent}`];
   const day=val('meta').day;if(day)out.push('お迎えの日：'+day.replaceAll('-','/'));
-  for(const [t,,its] of S)out.push('','＜'+t+'＞',...its.map(i=>line(i[0])));
-  const c=Object.keys(rows).filter(i=>rows[i].custom);if(c.length)out.push('','＜自分で追加したもの＞',...c.map(line));
+  for(const [t,,its] of S)out.push('','＜'+t+'＞',...its.map(i=>line(i[0])),...(its===s0?mine(1):[]).map(line));
+  const c=mine(0);if(c.length)out.push('','＜自分で追加したもの＞',...c.map(line));
   return out.join('\n')}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('copy').textContent='コピーしたで';setTimeout(()=>$('copy').textContent='今の状況をコピー',2500)}catch{say('コピーできへんかった。もう一回押してみてな。',1)}};
 $('day').onchange=e=>save('meta',{day:e.target.value});
 $('filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;for(const x of $('filter').children)x.setAttribute('aria-pressed',x===b);paint()};
-$('add').onsubmit=e=>{e.preventDefault();const name=$('newName').value.trim();if(!name)return;
-  const y=num($('newYen').value)||0;
-  save('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{custom:true,name,yen:y,done:false});e.target.reset();$('newName').focus()};
+const adder=(form,n,y,buy)=>{$(form).onsubmit=e=>{e.preventDefault();const name=$(n).value.trim();if(!name)return;
+  save('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{custom:true,name,yen:num($(y).value)||0,done:false,...(buy&&{buy:true})});e.target.reset();$(n).focus()}};
+adder('addBuy','buyName','buyYen',true);adder('add','newName','newYen',false);
 // 同じ端末の別タブで変えた分を取り込む
 addEventListener('storage',e=>{if(e.key===LS||e.key===null){load();paint()}});
 load();okMsg();paint();
