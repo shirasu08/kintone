@@ -38,6 +38,9 @@ h1 span{display:block;white-space:nowrap}
 .sum p{font-size:14px}
 #copy{height:44px;border:0;border-radius:10px;background:var(--teal);color:var(--on);font-weight:700;padding:0 16px;cursor:pointer}
 #note{padding-block:12px;font-size:15px}
+#share{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+#share button{min-height:44px;border:1px solid var(--teal);border-radius:10px;background:none;color:var(--teal);font-weight:700;padding:0 14px;cursor:pointer}
+#share #leave{border-color:transparent;font-weight:500}
 #note.warn{color:var(--red);font-weight:700}
 .tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
 .tools .wrap{display:flex;gap:6px;padding-block:8px;overflow-x:auto}
@@ -102,7 +105,8 @@ footer{color:var(--sub);font-size:14px;padding-block:28px 90px}
 <p>まだ買ってない分<b id="rest">0円</b></p>
 <button type="button" id="copy">今の状況をコピー</button>
 </div></div>
-<div class="wrap"><p id="note" role="status"></p></div>
+<div class="wrap"><p id="note" role="status"></p>
+<div id="share" hidden><button type="button" id="start">家族と共有を始める</button><button type="button" id="send">共有リンクを送る</button><button type="button" id="leave">この端末だけ共有をやめる</button></div></div>
 <nav class="tools" aria-label="表示の切り替え"><div class="wrap" id="filter">
 <button type="button" data-f="all" aria-pressed="true">全部</button><button type="button" data-f="todo" aria-pressed="false">まだ</button><button type="button" data-f="done" aria-pressed="false">できた</button>
 </div></nav>
@@ -170,10 +174,84 @@ const written=(r,v)=>{const c=r.custom?v.yen:v.cost;return typeof c==='number'&&
 const price=(r,v)=>written(r,v)??(r.btns.length?r.it[4][tier(r,v)][1]:0);
 const val=id=>D[id]||{};
 const say=(t,w)=>{$('note').textContent=t;$('note').className=w?'warn':''};
-const okMsg=()=>say('チェックやメモは、あなたのこの端末だけに残るで。ほかの人には見えへんから、自由に使ってな。');
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(LS));D=o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{D={}}};
-const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(D));okMsg()}catch{say('この端末に保存できへんかった。閉じると消えてまうから、プライベートモードをやめて開き直してみてな。',1)}};
-const save=(id,p)=>{D[id]={...D[id],...p};keep();paint()};
+const okMsg=()=>{if(!room)say('チェックやメモは、あなたのこの端末だけに残るで。ほかの人には見えへんから、自由に使ってな。')};
+const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+const read=k=>{try{return obj(JSON.parse(localStorage.getItem(k)))}catch{return {}}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{say('この端末に保存できへんかった。閉じると消えてまうから、プライベートモードをやめて開き直してみてな。',1);return false}};
+
+// ---- 家族との共有 ----
+// 保存場所（Firebase Realtime Database）のアドレス。空なら共有ボタンは出えへん。
+// 合言葉（room）を知ってる人だけが読み書きできる。合言葉はリンクの # の後ろに入る。
+const DB='';
+const ROOM='puppy-room',okRoom=x=>/^[A-Za-z0-9]{24}$/.test(x||'');
+let room='',srv={},pend={},busy={},touched={},es=null,retry,flushT,online=false;
+const cacheKey=()=>LS+':'+room,url=p=>`${DB}/rooms/${room}${p}.json`;
+const cache=()=>store(cacheKey(),{srv,pend:{...busy,...pend}});
+// 共有データに、まだ送れてない自分の変更を重ねる（null は「消した」の印）
+const mix=()=>{D={};for(const k in srv)D[k]={...obj(srv[k])};
+  for(const q of [busy,pend])for(const k in q){if(q[k]===null)delete D[k];else D[k]={...D[k],...q[k]}}};
+const status=()=>{const n=Object.keys({...busy,...pend}).length;
+  if(!online)say('共有につなぎ中やで…。今つけたチェックやメモは、つながったら送るわ。');
+  else say(n?'共有中やで。保存してるところ…':'共有中やで。チェックやメモは、同じリンクを持ってるみんなの画面に出るで。')};
+const queue=(id,p,wait)=>{pend[id]=p===null?null:{...pend[id],...p};cache();mix();clearTimeout(flushT);flushT=setTimeout(flush,wait)};
+function flush(){if(!room)return;for(const id of Object.keys(pend))if(!(id in busy))send(id);status()}
+async function send(id){
+  const at=room,p=busy[id]=pend[id];delete pend[id];touched[id]=false;let res=null;
+  try{res=await fetch(url('/items/'+id),p===null?{method:'DELETE'}:{method:'PATCH',body:JSON.stringify(p)})}catch{}
+  if(at!==room)return;
+  delete busy[id];
+  if(res?.ok){
+    // 途中で共有側から知らせが来てたら、そっちが新しいから上書きせえへん
+    if(!touched[id]){if(p===null)delete srv[id];else srv[id]={...obj(srv[id]),...p}}
+    cache();mix();status();paint();if(id in pend)send(id);
+  }else if(res&&res.status>=400&&res.status<500&&res.status!==429){
+    cache();mix();paint();say('共有に保存できへんかった。ページを開き直してみてな。',1);
+  }else{
+    pend[id]=pend[id]===null||p===null&&!(id in pend)?null:{...p,...pend[id]};cache();mix();
+    say('電波が悪いみたいや。変更は残してあるから、つながったら送るわ。',1);clearTimeout(flushT);flushT=setTimeout(flush,5000);
+  }
+}
+function put(path,data,patch){
+  const k=path.split('/').filter(Boolean);
+  if(patch){for(const x in data)put(path+'/'+x,data[x]);return}
+  if(!k.length){srv={...obj(data)};for(const id in busy)touched[id]=true;return}
+  touched[k[0]]=true;
+  if(k.length===1){if(data===null)delete srv[k[0]];else srv[k[0]]=obj(data)}
+  else{const o={...obj(srv[k[0]])};if(data===null)delete o[k[1]];else o[k[1]]=data;if(Object.keys(o).length)srv[k[0]]=o;else delete srv[k[0]]}
+}
+function listen(){
+  clearTimeout(retry);es?.close();if(!room)return;const me=es=new EventSource(url('/items'));
+  const on=patch=>e=>{if(me!==es)return;const m=JSON.parse(e.data);put(m.path,m.data,patch);if(!online){online=true;flush()}cache();mix();status();paint()};
+  me.addEventListener('put',on(false));me.addEventListener('patch',on(true));
+  const down=()=>{if(me!==es)return;online=false;status();if(me.readyState===2){clearTimeout(retry);retry=setTimeout(listen,8000)}};
+  me.onerror=down;me.addEventListener('cancel',()=>{me.close();down()});
+}
+function enter(r){
+  clearTimeout(flushT);room=r;online=false;busy={};touched={};const c=read(cacheKey());srv=obj(c.srv);pend=obj(c.pend);
+  try{localStorage.setItem(ROOM,r)}catch{}
+  if(location.hash!=='#r='+r)history.replaceState(null,'','#r='+r);
+  mix();status();paint();listen();
+}
+const invite=async()=>{const u=location.href.split('#')[0]+'#r='+room;
+  if(navigator.share)try{await navigator.share({title:document.title,url:u});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(u);$('send').textContent='リンクをコピーしたで';setTimeout(()=>$('send').textContent='共有リンクを送る',2500)}catch{prompt('このリンクをコピーして送ってな',u)}};
+$('send').onclick=invite;
+$('start').onclick=async()=>{
+  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',b=[];
+  while(b.length<24)for(const n of crypto.getRandomValues(new Uint8Array(32)))if(n<248&&b.length<24)b.push(A[n%62]);
+  const r=b.join('');$('start').disabled=true;say('共有を準備してるで…');
+  try{const res=await fetch(`${DB}/rooms/${r}.json`,{method:'PUT',body:JSON.stringify({items:D})});if(!res.ok)throw 0;enter(r)}
+  catch{say('共有を始められへんかった。電波を確認して、もう一回押してみてな。',1)}
+  $('start').disabled=false;
+};
+$('leave').onclick=()=>{
+  if(!confirm('この端末だけ共有をやめるで。共有のリストは消えへんから、共有リンクを開いたらまた戻れるわ。やめてもええ？'))return;
+  es?.close();es=null;clearTimeout(retry);clearTimeout(flushT);room='';try{localStorage.removeItem(ROOM)}catch{}
+  history.replaceState(null,'',location.pathname+location.search);load();okMsg();paint();
+};
+const load=()=>{D=read(LS)};
+const keep=()=>{if(store(LS,D))okMsg()};
+const save=(id,p)=>{if(room)queue(id,p,'who' in p||'memo' in p||'cost' in p||'yen' in p&&!p.custom?600:0);else{D[id]={...D[id],...p};keep()}paint()};
 
 function row(it,box,custom,buying){
   const [id,name,note,x,opts,extra]=it,el=mk('div','it'),top=mk('div','top'),cb=mk('input'),lb=mk('label'),nm=mk('span','',name);
@@ -202,6 +280,7 @@ function paint(){
   for(const id in D)if(D[id].custom&&!rows[id])row([id,String(D[id].name||''),''],$('custom'),1);
   for(const id in rows)if(rows[id].custom&&D[id]){const b=D[id].buy?buyBox:$('custom'),e=rows[id].el;if(e.parentNode!==b)b.append(e);rows[id].mv.hidden=!!D[id].buy}
   for(const id in rows)if(rows[id].custom&&!D[id]){rows[id].el.remove();delete rows[id]}
+  $('share').hidden=!DB;$('start').hidden=!!room;$('send').hidden=$('leave').hidden=!room;
   const day=val('meta').day;let n=0,sum=0,rest=0,all=0;
   if(document.activeElement!==$('day'))$('day').value=day||'';
   for(const id in rows){const r=rows[id],v=val(id),done=!!v.done;all++;n+=done;
@@ -223,7 +302,7 @@ function paint(){
   $('n').textContent=n;$('all').textContent=all;$('yen').textContent=yen(sum);$('rest').textContent=yen(rest);
   const pc=all?Math.round(n/all*100):0;$('bar').firstChild.style.width=pc+'%';$('bar').setAttribute('aria-valuenow',pc);
 }
-function del(id){gone=[id,val(id)];delete D[id];keep();
+function del(id){gone=[id,val(id)];if(room)queue(id,null,0);else{delete D[id];keep()}
   $('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('undo').hidden=true,8000);paint()}
 $('undo').lastElementChild.onclick=()=>{$('undo').hidden=true;if(gone){save(gone[0],gone[1]);gone=null}};
 function report(){
@@ -242,8 +321,15 @@ const adder=(form,n,y,buy)=>{$(form).onsubmit=e=>{e.preventDefault();const name=
   save('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{custom:true,name,yen:num($(y).value)||0,done:false,...(buy&&{buy:true})});e.target.reset();$(n).focus()}};
 adder('addBuy','buyName','buyYen',true);adder('add','newName','newYen',false);
 // 同じ端末の別タブで変えた分を取り込む
-addEventListener('storage',e=>{if(e.key===LS||e.key===null){load();paint()}});
-load();okMsg();paint();
+addEventListener('storage',e=>{if(!room&&(e.key===LS||e.key===null)){load();paint()}});
+// スマホで画面に戻ってきた時は、つなぎ直して最新にする
+document.addEventListener('visibilitychange',()=>{if(!room)return;if(document.visibilityState==='visible')listen();else flush()});
+addEventListener('online',()=>{if(room)listen()});
+const fromLink=()=>new URLSearchParams(location.hash.slice(1)).get('r');
+addEventListener('hashchange',()=>{const r=fromLink();if(DB&&okRoom(r)&&r!==room)enter(r)});
+load();
+{let r=fromLink();if(!okRoom(r))try{r=localStorage.getItem(ROOM)}catch{}
+if(DB&&okRoom(r))enter(r);else{okMsg();paint()}}
 }
 </script>
 </body>

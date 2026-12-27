@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[A-Za-z0-9]{24}$/)",
+        ".write": "$room.matches(/^[A-Za-z0-9]{24}$/)",
+        "items": {
+          "$id": {
+            ".validate": "$id.matches(/^[a-z0-9]{1,30}$/)",
+            "done": { ".validate": "newData.isBoolean()" },
+            "custom": { ".validate": "newData.isBoolean()" },
+            "buy": { ".validate": "newData.isBoolean()" },
+            "tier": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2" },
+            "yen": { ".validate": "newData.val() === '' || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999)" },
+            "cost": { ".validate": "newData.val() === '' || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999)" },
+            "name": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "who": { ".validate": "newData.isString() && newData.val().length <= 30" },
+            "memo": { ".validate": "newData.isString() && newData.val().length <= 1000" },
+            "day": { ".validate": "newData.isString() && newData.val().length <= 10" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
