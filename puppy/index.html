@@ -60,6 +60,9 @@ h2+p{color:var(--sub);font-size:15px;margin-top:4px}
 .tiers b{display:block;font-size:16px}
 .tiers [aria-pressed=true]{background:var(--soft);border:2px solid var(--teal)}
 .buy{display:inline-block;padding-block:10px}
+.cost{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px;padding-block:6px}
+.cost input{width:120px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px;text-align:right}
+.cost small{flex-basis:100%;font-size:14px;color:var(--teal)}
 details summary{cursor:pointer;min-height:44px;padding-block:9px;font-size:15px;color:var(--sub);overflow-wrap:anywhere}
 .f{display:grid;gap:8px;padding-bottom:8px}
 .f label{font-size:14px}
@@ -112,7 +115,7 @@ footer{color:var(--sub);font-size:14px;padding-block:28px 90px}
 const Y='https://store.shopping.yahoo.co.jp/';
 // [id, name, note, default tier, [[product, yen, url] x3]]  手続きの 30 は「お迎えから30日以内」の印
 const S=[
-['買うもの','安い・平均・高いから選ぶと、合計が変わるで。最初はおすすめを選んであるわ。',[
+['買うもの','安い・平均・高いから選ぶと、合計が変わるで。金額を書いたら、その金額で合計するわ。',[
 ['cage','ケージ','寝床とトイレを分けられる「平均」がおすすめ。',1,[['アイリス CI-604E（囲いだけ）',5980,Y+'aprice/4967576374811.html'],['アイリス P-CS-1400V',14980,Y+'nyanko/225891.html'],['リッチェル 木製90-60',38500,'https://www.richell-shop.jp/c/pet/059252/']]],
 ['backpack','リュック型キャリー','背負えるから両手が空く。お迎えと病院に行く時に。3つとも8kgくらいまで。',1,[['SHIPOPO 拡張ケージ付き',5580,Y+'kaguya/etc001677.html'],['アイリス P-KPC450',6420,'https://www.irisplaza.co.jp/index.php?KB=SHOSAI&SID=P574460F'],['ペットパラダイス ハグ&リュック L',13750,Y+'pet-para/75229209.html']]],
 ['tray','トイレ皿','普通サイズ（レギュラー）で足りる。高いのは、足を上げる男の子向き。',1,[['リッチェル バンビーノ レギュラー',4290,'https://www.richell-shop.jp/c/pet/category208'],['リッチェル 壁付き レギュラー',5610,'https://www.richell-shop.jp/c/pet/category208'],['リッチェル L型 レギュラー',7370,Y+'richell/059134.html']]],
@@ -158,6 +161,11 @@ const $=i=>document.getElementById(i),mk=(t,c,x)=>{const e=document.createElemen
 const yen=n=>n.toLocaleString('ja-JP')+'円',T=['安い','平均','高い'];
 let D={},filter='all',gone=null,ut;
 const rows={};
+// 書かれた金額を数字に直す。空なら ''（全角やカンマ、円マークもOK）
+const num=t=>{const d=t.normalize('NFKC').replace(/\..*$/,'').replace(/[^\d]/g,'').slice(0,8);return d===''?'':+d};
+const tier=(r,v)=>[0,1,2].includes(v.tier)?v.tier:r.it[3];
+const written=(r,v)=>{const c=r.custom?v.yen:v.cost;return typeof c==='number'&&c>=0?c:null};
+const price=(r,v)=>written(r,v)??(r.btns.length?r.it[4][tier(r,v)][1]:0);
 const val=id=>D[id]||{};
 const say=(t,w)=>{$('note').textContent=t;$('note').className=w?'warn':''};
 const okMsg=()=>say('チェックやメモは、あなたのこの端末だけに残るで。ほかの人には見えへんから、自由に使ってな。');
@@ -165,36 +173,41 @@ const load=()=>{try{const o=JSON.parse(localStorage.getItem(LS));D=o&&typeof o==
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(D));okMsg()}catch{say('この端末に保存できへんかった。閉じると消えてまうから、プライベートモードをやめて開き直してみてな。',1)}};
 const save=(id,p)=>{D[id]={...D[id],...p};keep();paint()};
 
-function row(it,box,custom){
+function row(it,box,custom,buying){
   const [id,name,note,x,opts,extra]=it,el=mk('div','it'),top=mk('div','top'),cb=mk('input'),lb=mk('label'),nm=mk('span','',name);
   cb.type='checkbox';cb.id='c-'+id;lb.htmlFor=cb.id;lb.append(nm);
   if(note)lb.append(mk('small','',note+(extra||'')));
   const due=mk('small','due');if(x===30&&!opts)lb.append(due);
   cb.onchange=()=>save(id,{done:cb.checked});
-  top.append(cb,lb);const more=mk('div','more');let btns=[],buy;
+  top.append(cb,lb);const more=mk('div','more');let btns=[],buy,c,own;
   if(opts){const g=mk('div','tiers');g.setAttribute('role','group');g.setAttribute('aria-label',name+'の値段');
     btns=opts.map((o,i)=>{const b=mk('button','',T[i]);b.type='button';b.append(mk('b','',yen(o[1])));b.onclick=()=>save(id,{tier:i});g.append(b);return b});
     buy=mk('a','buy');buy.target='_blank';buy.rel='noopener';more.append(g,buy)}
   if(custom){const d=mk('button','del','消す');d.type='button';d.setAttribute('aria-label',name+'を消す');d.onclick=()=>del(id);top.append(d)}
+  if(buying||custom){const l=mk('label','cost','金額を書く');c=mk('input');own=mk('small');c.inputMode='numeric';c.autocomplete='off';c.maxLength=12;c.setAttribute('aria-label',name+'の金額');
+    c.oninput=()=>save(id,{[custom?'yen':'cost']:num(c.value)});c.onblur=paint;l.append(c,'円',own);more.append(l)}
   const dt=mk('details'),sm=mk('summary'),f=mk('div','f'),l1=mk('label','','担当の人'),w=mk('input'),l2=mk('label','','メモ'),m=mk('textarea');
   w.maxLength=30;m.maxLength=1000;m.rows=2;l1.append(w);l2.append(m);f.append(l1,l2);dt.append(sm,f);more.append(dt);
   w.oninput=()=>save(id,{who:w.value});m.oninput=()=>save(id,{memo:m.value});
   el.append(top,more);box.append(el);
-  rows[id]={el,cb,due,btns,buy,sm,w,m,it,custom};
+  rows[id]={el,cb,due,btns,buy,sm,w,m,c,own,it,custom};
 }
-for(const [t,p,its] of S){const s=mk('section');s.append(mk('h2','',t),mk('p','',p));for(const i of its)row(i,s);$('main').append(s);s.items=its.map(i=>i[0])}
+const s0=S[0][2];
+for(const [t,p,its] of S){const s=mk('section');s.append(mk('h2','',t),mk('p','',p));for(const i of its)row(i,s,0,s0===its);$('main').append(s);s.items=its.map(i=>i[0])}
 
 function paint(){
-  for(const id in D)if(D[id].custom&&!rows[id])row([id,String(D[id].name||''),D[id].yen?yen(+D[id].yen||0):''],$('custom'),1);
+  for(const id in D)if(D[id].custom&&!rows[id])row([id,String(D[id].name||''),''],$('custom'),1);
   for(const id in rows)if(rows[id].custom&&!D[id]){rows[id].el.remove();delete rows[id]}
   const day=val('meta').day;let n=0,sum=0,rest=0,all=0;
   if(document.activeElement!==$('day'))$('day').value=day||'';
   for(const id in rows){const r=rows[id],v=val(id),done=!!v.done;all++;n+=done;
     r.cb.checked=done;r.el.classList.toggle('done',done);
     r.el.hidden=filter==='todo'?done:filter==='done'?!done:false;
-    let y=r.custom?(+v.yen||0):0;
-    if(r.btns.length){const k=[0,1,2].includes(v.tier)?v.tier:r.it[3],o=r.it[4][k];y=o[1];
+    const y=price(r,v),mine=written(r,v);
+    if(r.btns.length){const k=tier(r,v),o=r.it[4][k];r.c.placeholder=o[1].toLocaleString('ja-JP');
+      r.own.textContent=mine===null?'':'書いた金額で合計してるで。消したら、選んだ値段に戻るわ。';
       r.btns.forEach((b,i)=>b.setAttribute('aria-pressed',i===k));r.buy.textContent=o[0]+' を見る';r.buy.href=o[2]}
+    if(r.c&&document.activeElement!==r.c)r.c.value=mine===null||(r.custom&&!mine)?'':mine.toLocaleString('ja-JP');
     sum+=y;if(!done)rest+=y;
     if(r.it[3]===30&&!r.btns.length){const a=/^(\d{4})-(\d\d)-(\d\d)$/.exec(day||'');
       if(a){const d=new Date(+a[1],a[2]-1,+a[3]+30);r.due.textContent=`期限の目安：${d.getMonth()+1}月${d.getDate()}日まで`}else r.due.textContent='期限：お迎えから30日以内'}
@@ -210,8 +223,8 @@ function del(id){gone=[id,val(id)];delete D[id];keep();
   $('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('undo').hidden=true,8000);paint()}
 $('undo').lastElementChild.onclick=()=>{$('undo').hidden=true;if(gone){save(gone[0],gone[1]);gone=null}};
 function report(){
-  const line=id=>{const r=rows[id],v=val(id),k=[0,1,2].includes(v.tier)?v.tier:r.it[3],o=r.btns.length?r.it[4][k]:null;
-    return (v.done?'【済】':'【まだ】')+r.it[1]+(o?`：${o[0]} ${yen(o[1])}`:r.custom&&+v.yen?`：${yen(+v.yen)}`:'')+(v.who?`（担当：${v.who}）`:'')+(v.memo?`\n　メモ：${v.memo}`:'')};
+  const line=id=>{const r=rows[id],v=val(id),o=r.btns.length?r.it[4][tier(r,v)]:null,mine=written(r,v);
+    return (v.done?'【済】':'【まだ】')+r.it[1]+(mine!==null&&!(r.custom&&!mine)?`：${yen(mine)}`:o?`：${o[0]} ${yen(o[1])}`:'')+(v.who?`（担当：${v.who}）`:'')+(v.memo?`\n　メモ：${v.memo}`:'')};
   const out=['子犬お迎えチェックリスト',`${$('n').textContent} / ${$('all').textContent} 完了　合計 ${$('yen').textContent}`];
   const day=val('meta').day;if(day)out.push('お迎えの日：'+day.replaceAll('-','/'));
   for(const [t,,its] of S)out.push('','＜'+t+'＞',...its.map(i=>line(i[0])));
@@ -221,7 +234,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$(
 $('day').onchange=e=>save('meta',{day:e.target.value});
 $('filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;for(const x of $('filter').children)x.setAttribute('aria-pressed',x===b);paint()};
 $('add').onsubmit=e=>{e.preventDefault();const name=$('newName').value.trim();if(!name)return;
-  const y=+$('newYen').value.normalize('NFKC').replace(/[^\d]/g,'')||0;
+  const y=num($('newYen').value)||0;
   save('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{custom:true,name,yen:y,done:false});e.target.reset();$('newName').focus()};
 // 同じ端末の別タブで変えた分を取り込む
 addEventListener('storage',e=>{if(e.key===LS||e.key===null){load();paint()}});
